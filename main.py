@@ -42,6 +42,13 @@ def build_services(settings, logger, root_dir):
 
     # --- View-слой (группа: screen/sprite_cache/coin_icon/renderer) ---
     sprite_cache = SpriteCache(asset_loader, settings)
+    # ФР-6: опциональный Pillow-источник (ретро-арт), если Pillow установлен.
+    try:
+        from views.sprites.pillow_source import PillowSpriteSource
+
+        sprite_cache.register_source("pillow", PillowSpriteSource(settings, scale=4))
+    except Exception:
+        pass  # Pillow недоступен — просто нет такого источника
 
     # ШАГ D: procedural-графика (генератор спрайтов 90-х).
     # Включить через settings.game.sprite_source ("procedural"|"png").
@@ -51,6 +58,15 @@ def build_services(settings, logger, root_dir):
 
         sprite_cache.register_source("procedural", ProceduralSpriteSource(settings, scale=2))
         sprite_cache.set_default_source("procedural")
+    elif _source_name == "pillow":
+        try:
+            from views.sprites.pillow_source import PillowSpriteSource
+
+            sprite_cache.register_source("pillow", PillowSpriteSource(settings, scale=4))
+            sprite_cache.set_default_source("pillow")
+        except Exception:
+            # Pillow недоступен — остаёмся на png
+            pass
 
     font = asset_loader.get_font(settings.assets.font_size)
     small_font = asset_loader.get_font(settings.assets.small_font_size)

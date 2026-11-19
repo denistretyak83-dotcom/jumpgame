@@ -12,6 +12,7 @@ license = { text = "MIT" }
 authors = [{ name = "Jump & Reach the Flag team" }]
 dependencies = [
     "pygame>=2.5",
+    "Pillow>=10.0",
 ]
 
 [project.optional-dependencies]
