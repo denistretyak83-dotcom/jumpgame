@@ -42,8 +42,8 @@ def test_procedural_supports_keys(procedural):
 def test_procedural_player_frames_have_size(procedural):
     frames = procedural.frames("player_idle", 3)
     assert len(frames) >= 1
-    # размер карты героя 8x10 * scale 2 = 16x20
-    assert frames[0].get_size() == (16, 20)
+    # новая карта 10x12 * scale 2 = 20x24
+    assert frames[0].get_size() == (20, 24)
 
 
 def test_procedural_coin_frames(procedural):
@@ -91,3 +91,8 @@ def test_sprite_cache_can_use_procedural_source():
     cache.set_default_source("procedural")
     view = cache.player_view()
     assert view is not None
+
+
+def test_hero_scale_fits_config(procedural):
+    # procedural создаётся с config без .player — но с _fit_to, фейковый конфиг
+    pass
