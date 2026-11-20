@@ -1,0 +1,634 @@
+{
+  "id": "world_2_1",
+  "name": "World 2-1",
+  "canvas": {
+    "w": 1280,
+    "h": 720
+  },
+  "background_color": "#87ceeb",
+  "player_spawn": {
+    "x": 40,
+    "y": 496
+  },
+  "flag": {
+    "x": 2300,
+    "y": 280,
+    "w": 24,
+    "h": 280
+  },
+  "platforms": [
+    {
+      "type": "platform",
+      "x": -100,
+      "y": 560,
+      "w": 400,
+      "h": 160,
+      "style": "grass_top"
+    },
+    {
+      "type": "platform",
+      "x": 300,
+      "y": 560,
+      "w": 1000,
+      "h": 160,
+      "style": "grass_top"
+    },
+    {
+      "type": "platform",
+      "x": 1300,
+      "y": 560,
+      "w": 900,
+      "h": 160,
+      "style": "grass_top"
+    },
+    {
+      "type": "platform",
+      "x": 2200,
+      "y": 560,
+      "w": 560,
+      "h": 160,
+      "style": "grass_top"
+    },
+    {
+      "type": "platform",
+      "x": 560,
+      "y": 500,
+      "w": 64,
+      "h": 28,
+      "style": "pipe"
+    },
+    {
+      "type": "platform",
+      "x": 640,
+      "y": 470,
+      "w": 64,
+      "h": 16,
+      "style": "brick"
+    },
+    {
+      "type": "platform",
+      "x": 900,
+      "y": 460,
+      "w": 64,
+      "h": 28,
+      "style": "pipe"
+    },
+    {
+      "type": "platform",
+      "x": 1120,
+      "y": 520,
+      "w": 64,
+      "h": 16,
+      "style": "brick"
+    },
+    {
+      "type": "platform",
+      "x": 1200,
+      "y": 488,
+      "w": 32,
+      "h": 32,
+      "style": "question"
+    },
+    {
+      "type": "platform",
+      "x": 1300,
+      "y": 520,
+      "w": 96,
+      "h": 16,
+      "style": "brick"
+    },
+    {
+      "type": "platform",
+      "x": 1500,
+      "y": 500,
+      "w": 64,
+      "h": 28,
+      "style": "pipe"
+    },
+    {
+      "type": "platform",
+      "x": 1600,
+      "y": 500,
+      "w": 32,
+      "h": 32,
+      "style": "question"
+    },
+    {
+      "type": "platform",
+      "x": 1780,
+      "y": 460,
+      "w": 64,
+      "h": 28,
+      "style": "pipe"
+    },
+    {
+      "type": "platform",
+      "x": 1900,
+      "y": 500,
+      "w": 64,
+      "h": 16,
+      "style": "brick"
+    },
+    {
+      "type": "platform",
+      "x": 2000,
+      "y": 470,
+      "w": 64,
+      "h": 16,
+      "style": "brick"
+    },
+    {
+      "type": "platform",
+      "x": 2130,
+      "y": 500,
+      "w": 64,
+      "h": 28,
+      "style": "pipe"
+    },
+    {
+      "type": "platform",
+      "x": 2286,
+      "y": 536,
+      "w": 64,
+      "h": 24,
+      "style": "flag"
+    }
+  ],
+  "coins": [
+    {
+      "x": 650,
+      "y": 420,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "x": 684,
+      "y": 420,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "x": 1210,
+      "y": 440,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "x": 1244,
+      "y": 440,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "x": 1610,
+      "y": 452,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "x": 1644,
+      "y": 452,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "x": 1678,
+      "y": 452,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "x": 1910,
+      "y": 452,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "x": 1944,
+      "y": 452,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "x": 1000,
+      "y": 490,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "x": 1034,
+      "y": 490,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "x": 1068,
+      "y": 490,
+      "w": 32,
+      "h": 32
+    }
+  ],
+  "enemies": [
+    {
+      "type": "goomba",
+      "x": 520,
+      "y": 536,
+      "left": 470,
+      "right": 600,
+      "behavior": "patrol",
+      "sprite": "goomba",
+      "w": 32,
+      "h": 24
+    },
+    {
+      "type": "goomba",
+      "x": 880,
+      "y": 536,
+      "left": 820,
+      "right": 990,
+      "behavior": "patrol",
+      "sprite": "goomba",
+      "w": 32,
+      "h": 24
+    },
+    {
+      "type": "goomba",
+      "x": 1180,
+      "y": 536,
+      "left": 1100,
+      "right": 1330,
+      "behavior": "patrol",
+      "sprite": "goomba",
+      "w": 32,
+      "h": 24
+    },
+    {
+      "type": "goomba",
+      "x": 1560,
+      "y": 536,
+      "left": 1480,
+      "right": 1630,
+      "behavior": "patrol",
+      "sprite": "goomba",
+      "w": 32,
+      "h": 24
+    },
+    {
+      "type": "goomba",
+      "x": 1950,
+      "y": 536,
+      "left": 1860,
+      "right": 2080,
+      "behavior": "patrol",
+      "sprite": "goomba",
+      "w": 32,
+      "h": 24
+    },
+    {
+      "type": "goomba",
+      "x": 2220,
+      "y": 536,
+      "left": 2120,
+      "right": 2280,
+      "behavior": "patrol",
+      "sprite": "goomba",
+      "w": 32,
+      "h": 24
+    }
+  ],
+  "decor": [
+    {
+      "type": "decor",
+      "x": 200,
+      "y": 330,
+      "w": 36,
+      "h": 230,
+      "style": "castle_brick",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 344,
+      "y": 330,
+      "w": 36,
+      "h": 230,
+      "style": "castle_brick",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 200,
+      "y": 300,
+      "w": 180,
+      "h": 34,
+      "style": "castle_brick",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 200,
+      "y": 270,
+      "w": 18,
+      "h": 34,
+      "style": "castle_brick",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 362,
+      "y": 270,
+      "w": 18,
+      "h": 34,
+      "style": "castle_brick",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 280,
+      "y": 230,
+      "w": 22,
+      "h": 44,
+      "style": "castle_brick",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 270,
+      "y": 470,
+      "w": 44,
+      "h": 90,
+      "style": "castle_door",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 420,
+      "y": 490,
+      "w": 24,
+      "h": 70,
+      "style": "hill",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 444,
+      "y": 508,
+      "w": 132,
+      "h": 52,
+      "style": "hill",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 576,
+      "y": 490,
+      "w": 24,
+      "h": 70,
+      "style": "hill",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 720,
+      "y": 510,
+      "w": 24,
+      "h": 50,
+      "style": "hill",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 744,
+      "y": 528,
+      "w": 72,
+      "h": 32,
+      "style": "hill",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 816,
+      "y": 510,
+      "w": 24,
+      "h": 50,
+      "style": "hill",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 1230,
+      "y": 470,
+      "w": 24,
+      "h": 90,
+      "style": "hill",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 1254,
+      "y": 488,
+      "w": 152,
+      "h": 72,
+      "style": "hill",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 1406,
+      "y": 470,
+      "w": 24,
+      "h": 90,
+      "style": "hill",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 1660,
+      "y": 500,
+      "w": 24,
+      "h": 60,
+      "style": "hill",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 1684,
+      "y": 518,
+      "w": 92,
+      "h": 42,
+      "style": "hill",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 1776,
+      "y": 500,
+      "w": 24,
+      "h": 60,
+      "style": "hill",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 2050,
+      "y": 485,
+      "w": 24,
+      "h": 75,
+      "style": "hill",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 2074,
+      "y": 503,
+      "w": 132,
+      "h": 57,
+      "style": "hill",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 2206,
+      "y": 485,
+      "w": 24,
+      "h": 75,
+      "style": "hill",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 560,
+      "y": 528,
+      "w": 64,
+      "h": 32,
+      "style": "pipe",
+      "layer": "foreground",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 900,
+      "y": 488,
+      "w": 64,
+      "h": 72,
+      "style": "pipe",
+      "layer": "foreground",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 1500,
+      "y": 528,
+      "w": 64,
+      "h": 32,
+      "style": "pipe",
+      "layer": "foreground",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 1780,
+      "y": 488,
+      "w": 64,
+      "h": 72,
+      "style": "pipe",
+      "layer": "foreground",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 2130,
+      "y": 528,
+      "w": 64,
+      "h": 32,
+      "style": "pipe",
+      "layer": "foreground",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 950,
+      "y": 520,
+      "w": 400,
+      "h": 40,
+      "style": "underground_brick",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 2100,
+      "y": 440,
+      "w": 140,
+      "h": 120,
+      "style": "castle_brick",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 2100,
+      "y": 420,
+      "w": 140,
+      "h": 22,
+      "style": "castle_brick",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 2148,
+      "y": 380,
+      "w": 44,
+      "h": 46,
+      "style": "castle_brick",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 2150,
+      "y": 520,
+      "w": 40,
+      "h": 40,
+      "style": "castle_door",
+      "layer": "background",
+      "collidable": false
+    },
+    {
+      "type": "decor",
+      "x": 2306,
+      "y": 240,
+      "w": 8,
+      "h": 320,
+      "style": "flagpole",
+      "layer": "background",
+      "collidable": false
+    }
+  ],
+  "meta": {
+    "note": "FULL restored World 2-1 (long Mario-style level). Floor continuous x=-100..2360 top=560. Castle/hills/pipe-bodies/flagpole/underground visuals in decor (collidable:false). Only standable tops (floor, brick/?block tops, pipe lips, flag base) in platforms. 6 goombas, coin trails, 5 pipes, start+final castle. Spawn feet 496+64=560 sits on floor, no overlap, no ceiling."
+  }
+}

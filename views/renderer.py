@@ -87,17 +87,18 @@ class Renderer:
                 return view_factory()
         return None
 
-    def draw_entities(self, entities):
+    # ==== views/renderer.py — новый draw_entities с параметром cam_x ====
+    def draw_entities(self, entities, cam_x=0.0):
         for entity in entities:
             data = entity.get_visual_data()
-            view = self._view_for(entity, data)  # передаём data
+            view = self._view_for(entity, data)
             if view is None:
                 continue
-            state = view.build_state(data)  # View строит DTO
+            state = view.build_state(data)
             frame, x, y = view.render(state)
             if frame is None:
                 continue
-            self.screen.blit(frame, (x, y))
+            self.screen.blit(frame, (x - cam_x, y))  # сдвиг по камере
 
     # ==================================================================
     def draw(self, state: RenderState):
@@ -108,17 +109,21 @@ class Renderer:
         self.background.draw(screen, state.camera.player_x)
 
         # 2. PLATFORMS (автотайлинг: рёбра обводятся там, где нет соседа)
+        # ==== views/renderer.py — платформы со сдвигом ====
         if self.current_platforms:
             for p in self.current_platforms:
                 style = getattr(p, "tile_style", "grass_top")
                 mask = self._neighbor_mask(p)
                 surf = self._platform_surface(p.width, p.height, style, mask)
-                screen.blit(surf, (p.x, p.y))
+                screen.blit(surf, (p.x - state.camera.x, p.y))  # сдвиг по X
 
         # 3. МОНЕТЫ
         for i, coin in enumerate(state.coins):
             if not state.coin_collected[i]:
+                # ==== views/renderer.py — монеты: сдвиг rect по X ====
                 coin_rect = coin.to_pygame_rect()
+                coin_rect = coin_rect.move(int(-state.camera.x), 0)  # сдвиг по X
+                # ... далее draw.ellipse с этим coin_rect ...
                 pygame.draw.ellipse(
                     screen, self._color("COIN_EDGE", (180, 130, 0)), coin_rect.inflate(2, 2)
                 )
@@ -129,11 +134,15 @@ class Renderer:
 
         # 4. СУЩНОСТИ (игрок + враги)
         if not state.won:
-            self.draw_entities(state.entities)
+            # ==== views/renderer.py — вызов draw_entities ====
+            self.draw_entities(state.entities, cam_x=state.camera.x)
 
         # 5. ФЛАГ (Цель)
         if state.flag_rect:
-            fx, fy = state.flag_rect.x, state.flag_rect.y
+            # ==== views/renderer.py — флаг: сдвиг по X ====
+            fx = state.flag_rect.x - state.camera.x  # вдоль X сдвигаем
+            fy = state.flag_rect.y
+            # ... рисуем линию/полигон, используя сдвинутый fx ...
             pygame.draw.line(
                 screen, self.config.colors["BROWN"], (fx + 5, fy + 60), (fx + 5, fy), 4
             )

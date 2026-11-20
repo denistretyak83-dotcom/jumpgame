@@ -259,11 +259,32 @@ class Game:
         # 3. Ввод через контроллер
         intent = self.controller.handle_input(keys)
 
+        # Вычисляем ширину уровня
+        level_width = 0.0
+        if self.level is not None and hasattr(self.level, "platforms"):
+            if self.level.platforms:
+                level_width = max(level_width,
+                                  max(p.x + p.width for p in self.level.platforms))
+        if (self.level is not None and hasattr(self.level, "flag")
+                and getattr(self.level.flag, "rect", None) is not None):
+            level_width = max(level_width, self.level.flag.rect.right)
+
+        # ==== core/game.py — в _update ====
+
         ctx = GameContext(
             platforms=self.level.platforms,
             screen_width=self.config.screen.width,
             player_x=self.player.rect.x if self.player else 0.0,
         )
+        # НОВОЕ: задаём ширину уровня как атрибут (без изменения сигнатуры GameContext)
+        level_width = 0.0
+        if self.level is not None and hasattr(self.level, "platforms"):
+            if self.level.platforms:
+                level_width = max(level_width, max(p.x + p.width for p in self.level.platforms))
+        if (self.level is not None and hasattr(self.level, "flag")
+                and getattr(self.level.flag, "rect", None) is not None):
+            level_width = max(level_width, self.level.flag.rect.right)
+        ctx.level_width = level_width
         # 4. Единый цикл обновления всех сущностей
         for entity in self.entities:
             entity.update(dt, ctx, intent)
@@ -279,6 +300,8 @@ class Game:
 
         # 6. Камера и счётчик
         assert self.player is not None
+        # Камере передаём ширину уровня ДО update
+        self.camera.set_level_width(level_width)
         self.camera.update(self.player.rect.x)
         self.frame_count += 1
 

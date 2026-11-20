@@ -1,6 +1,6 @@
 {
   "name": "Blue Ridge",
-  "next_level": null,
+  "next_level": "world_2_1",
   "player_spawn": { "x": 40, "y": 340 },
   "platforms": [
     { "x": 0, "y": 380, "w": 220, "h": 30, "style": "grass_top" },
@@ -19,7 +19,7 @@
       "behavior": "walker", "sprite": "walker", "type": "enemy", "w": 35, "h": 35
     },
     {
-      "x": 200, "y": 250, "left": 170, "right": 250,
+      "x": 400, "y": 250, "left": 170, "right": 250,
       "behavior": "flyer", "sprite": "flyer", "type": "enemy", "w": 35, "h": 35
     }
   ],

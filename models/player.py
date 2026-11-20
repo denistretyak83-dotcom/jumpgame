@@ -53,10 +53,20 @@ class Player(BaseCharacter):
         if head_bumped and self.event_bus:
             self.event_bus.emit(GameEvents.PLAYER_BUMP)
 
+        # Левая граница мира — 0
         if self.rect.left < 0:
             self.rect.left = 0
-        if hasattr(ctx, "screen_width") and self.rect.right > ctx.screen_width:
-            self.rect.right = ctx.screen_width
+
+        # Правая граница: приоритет level_width, фолбэк — платформы, иначе экран
+        if hasattr(ctx, "level_width") and ctx.level_width and ctx.level_width > 0:
+            limit = ctx.level_width
+        else:
+            if getattr(ctx, "platforms", None):
+                limit = max((p.x + p.width for p in ctx.platforms), default=0.0)
+            else:
+                limit = getattr(ctx, "screen_width", 0.0)
+        if self.rect.right > limit:
+            self.rect.right = limit
 
         self.state_machine.handle(self, intent, dt)
 
