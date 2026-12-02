@@ -93,6 +93,8 @@ def build_services(settings, logger, root_dir):
         "coin_icon": coin_icon,
         "renderer": renderer,
         "world_factory": world_factory,
+        "font": font,              # ← добавить
+        "small_font": small_font,  # ← добавить
     }
 
 
@@ -110,9 +112,34 @@ def main():
     services = build_services(settings, logger, root_dir)
 
     # 4) Игра получает всё через services (DIP); config/logger тоже инжектируются
-    game = Game(config=settings, logger=logger, root_dir=root_dir, services=services)
+    # 4.1) Реестр игр: регистрируем классику (пока одна игра).
+    from core.game_registry import GameRegistry
+    from core.game import Game
 
-    game.run()
+    registry = GameRegistry()
+
+    def _make_classic() -> Game:
+        # Каждый запуск создаёт свежий Game с теми же services (DIP).
+        # (Можно передавать копию services; сами сервисы переиспользуемы.)
+        return Game(config=settings, logger=logger, root_dir=root_dir, services=services)
+
+    registry.register("classic", _make_classic, name="Classic Platformer")
+
+    # 4.2) Диспетчер + меню: переключение платформеров (Фаза A).
+    from core.game_dispatcher import GameDispatcher
+
+    font = services["font"]
+    small_font = services["small_font"]
+
+    dispatcher = GameDispatcher(
+        registry=registry,
+        screen=services["screen"],
+        font=font,
+        small_font=small_font,
+    )
+    dispatcher.run()
+
+    pygame.quit()
     return 0
 
 

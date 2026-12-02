@@ -135,6 +135,7 @@ class Game:
         # --- Game State Vars ---
         self.frame_count = 0
         self.won = False
+        self.back_to_menu = False   # True -> Game.run() вернёт "menu"
         self.enemies = []
 
         # --- Полиморфизм: единый список сущностей ---
@@ -223,9 +224,10 @@ class Game:
             if event.type == pygame.QUIT:
                 return False
             if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                # ESC возвращает в меню (не завершает приложение)
+                self.back_to_menu = True
                 return False
         return True
-
     # --------------------------------------------------------------
     def _update(self, dt):
         keys = pygame.key.get_pressed()
@@ -450,7 +452,14 @@ class Game:
     def fade_direction(self, value):
         self.game_over_handler.fade_direction = value
 
-    def run(self):
+    def run(self) -> str:
+        """Запускает главный цикл игры.
+
+        Возвращает статус завершения:
+          - "quit"  -> приложение закрывается (QUIT)
+          - "menu"  -> игрок вышел в меню (ESC / back_to_menu)
+        Позволяет GameDispatcher вернуть управление в меню (Фаза A).
+        """
         running = True
         while running:
             dt = self.clock.tick(self.config.screen.fps) / 1000.0
@@ -458,4 +467,5 @@ class Game:
             self._update(dt)
             self._draw()
             pygame.display.flip()
-        pygame.quit()
+        # Не вызываем pygame.quit() здесь: это делает диспетчер/меню.
+        return "menu" if self.back_to_menu else "quit"

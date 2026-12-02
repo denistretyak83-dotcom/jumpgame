@@ -88,3 +88,4 @@ class GameEvents:
     PLAYER_JUMP = "player.jump"
     PLAYER_BUMP = "player.bump"
     CHARACTER_DEATH = "character.death"
+    RETURN_TO_MENU = "return_to_menu"
