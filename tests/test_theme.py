@@ -37,6 +37,7 @@ class _FakeScreen:
 
 class _FakeCamera:
     player_x = 100.0
+    x = 100.0
 
 
 class _FakeCoin:
