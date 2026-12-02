@@ -158,6 +158,17 @@ class Game:
             state=self.state,
         )
 
+        # --- GameMode: DIP. Из services берётся готовый режим; иначе -- классика. ---
+        game_mode = services.get("game_mode")
+        if game_mode is not None:
+            self.game_mode = game_mode
+        else:
+            from core.game_mode import ClassicMode
+            self.game_mode = ClassicMode(self.collision_director)
+        # Совместимость: Game продолжает видеть won через атрибут collision_director
+        # у ClassicMode (прокси). Оставляем self.collision_director ссылкой на внутренний
+        # директор для старых мест чтения .won (см. _draw/_load_level).
+
         # --- GameOverHandler (SRP). DIP: при инъекции пере-устанавливаем колбэк ---
         game_over_handler = services.get("game_over_handler")
         if game_over_handler is not None:
@@ -178,6 +189,15 @@ class Game:
         pygame.draw.circle(icon, (255, 200, 0), (8, 8), 7)
         pygame.draw.circle(icon, (255, 240, 100), (6, 6), 4)
         return icon
+
+    @property
+    def won_state(self) -> bool:
+        """Актуальный флаг победы -- читаем из активного game_mode."""
+        return getattr(self.game_mode, "won", False)
+
+    @won_state.setter
+    def won_state(self, value: bool) -> None:
+        setattr(self.game_mode, "won", value)
 
     @property
     def current_level_name(self):
@@ -289,8 +309,8 @@ class Game:
         for entity in self.entities:
             entity.update(dt, ctx, intent)
 
-        # 5. Логика игры: все коллизии за один проход
-        self.collision_director.process(
+        # 5. Логика игры: все коллизии за один проход (делегируем активному режиму)
+        self.game_mode.process_collisions(
             self.player,
             self.coins,
             self.coin_collected,
@@ -317,7 +337,7 @@ class Game:
                 lives=self.life_manager.lives,
                 seconds=self.frame_count,
                 state_manager=self.state,
-                won=self.collision_director.won,
+                won=self.won_state,
                 game_over=self.game_over,
                 fade_level=self.fade_level,
                 camera=self.camera,
@@ -344,7 +364,7 @@ class Game:
 
         self.won = False
         self.game_over = False
-        self.collision_director.won = False
+        self.won_state = False
 
     def _advance_to_next_level(self) -> bool:
         """Делегирует переход на следующий уровень LevelTransition.
@@ -371,7 +391,7 @@ class Game:
         self.player_flow.bind_player(self.player)
         self.won = False
         self.game_over = False
-        self.collision_director.won = False
+        self.won_state = False
 
     def reset_run_state(self):
         """Полный перезапуск игры (кнопка R после победы/поражения)."""
@@ -382,7 +402,7 @@ class Game:
         self.fade_direction = 0
         self.won = False
         self.game_over = False
-        self.collision_director.won = False
+        self.won_state = False
         self.state.set(GameState.PLAYING)
 
         # Рестарт с первого уровня через LevelTransition.
@@ -396,6 +416,23 @@ class Game:
     @game_over.setter
     def game_over(self, value):
         self.game_over_handler.game_over = value
+
+    @property
+    def won_state(self) -> bool:
+        """Актуальный флаг победы — читаем из активного game_mode."""
+        from core.game_mode import ClassicMode
+        if isinstance(self.game_mode, ClassicMode):
+            return self.game_mode.won
+        # другие режимы обязаны выставлять won в процессе process_collisions
+        return getattr(self.game_mode, "won", False)
+
+    @won_state.setter
+    def won_state(self, value: bool) -> None:
+        from core.game_mode import ClassicMode
+        if isinstance(self.game_mode, ClassicMode):
+            self.game_mode.won = value
+        else:
+            setattr(self.game_mode, "won", value)
 
     @property
     def fade_level(self):

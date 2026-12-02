@@ -46,6 +46,7 @@ def _fake_services(**overrides):
         "player_flow": _Stub("player_flow"),
         "level_transition": _Stub("level_transition"),
         "collision_director": _Stub("collision_director"),
+        "game_mode": _Stub("game_mode"),
         "game_over_handler": _StubGameOverHandler(),
     }
     base.update(overrides)
@@ -85,6 +86,7 @@ class TestInjection:
         assert game.level_transition is fake_services["level_transition"]
         assert game.collision_director is fake_services["collision_director"]
         assert game.game_over_handler is fake_services["game_over_handler"]
+        assert game.game_mode is fake_services["game_mode"]
 
     def test_injected_game_over_handler_gets_reset_callback(self, fake_services):
         goh = fake_services["game_over_handler"]
@@ -117,6 +119,9 @@ class TestDefaults:
     def test_missing_collision_director_defaults_to_real_class(self):
         services = _fake_services()
         services.pop("collision_director")
+        services.pop("game_mode")
         game = _make_game(**services)
         from core.gameplay import CollisionDirector
         assert isinstance(game.collision_director, CollisionDirector)
+        from core.game_mode import ClassicMode
+        assert isinstance(game.game_mode, ClassicMode)

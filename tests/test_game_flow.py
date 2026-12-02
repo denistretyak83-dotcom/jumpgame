@@ -22,6 +22,12 @@ pytestmark = pytest.mark.skipif(
     not pygame_available, reason="pygame недоступен (нужен pygame.Rect)"
 )
 
+class GameModeStub:
+    """Заглушка game_mode для Game-тестов (без реального ClassicMode)."""
+    def __init__(self, won=False):
+        self.won = won
+    def process_collisions(self, player, coins, coin_collected, entities, flag_rect):
+        pass
 
 class FakeScore:
     def __init__(self):
@@ -70,6 +76,13 @@ class FakeCollision:
 class FakeLevel:
     def __init__(self, flag_rect=None):
         self.flag_rect = flag_rect
+
+
+class _FakeClassicMode:
+    def __init__(self, won=False):
+        self.won = won
+    def process_collisions(self, player, coins, coin_collected, entities, flag_rect):
+        pass
 
 
 def make_director(result=None):
@@ -286,6 +299,7 @@ def _make_game_for_won():
     g.won = True
     g.game_over = False
     g.collision_director = type("CD", (), {"won": True})()
+    g.game_mode = _FakeClassicMode(won=True)
     g.level_manager = _FakeLevelManager(None)  # нет следующего уровня
     g.state = _FakeStateManager(GameState.WON)
     # НОВОЕ: заглушка LevelTransition (Game теперь использует self.level_transition)
@@ -345,6 +359,7 @@ def test_advance_to_next_level_loads_next_and_plays():
     g.won = True
     g.game_over = False
     g.collision_director = type("CD", (), {"won": True})()
+    g.game_mode = _FakeClassicMode(won=True)
     # НОВОЕ: заглушка LevelTransition, переход на level_2
     g.level_transition = _FakeLevelTransition(next_name="level_2")
 
@@ -370,7 +385,7 @@ def test_advance_to_next_level_none_is_last_level():
     g.won = True
     g.game_over = False
     g.collision_director = type("CD", (), {"won": True})()
-
+    g.game_mode = _FakeClassicMode(won=True)
     # НОВОЕ: заглушка LevelTransition, следующего уровня нет
     g.level_transition = _FakeLevelTransition(next_name=None)
 
@@ -387,7 +402,7 @@ def test_load_level_resets_won_flags_and_coins():
     g.won = True
     g.game_over = True
     g.collision_director = type("CD", (), {"won": True})()
-
+    g.game_mode = _FakeClassicMode(won=True)
     # Заглушка PlayerFlow
     g.player_flow = type("PlayerFlowStub", (), {
         "bind_level": lambda self, level: None,
@@ -423,7 +438,7 @@ def test_load_level_resets_won_flags_and_coins():
     g._load_level("level_1")
     assert g.won is False
     assert g.game_over is False
-    assert g.collision_director.won is False
+    assert g.game_mode.won is False
     assert g.coin_collected == [False, False]
     assert g.current_level_name == "level_1"
 
