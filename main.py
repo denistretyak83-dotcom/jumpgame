@@ -9,11 +9,12 @@ import pathlib
 
 import pygame
 
+
 from audio.sound_manager import SoundManager
 from core.asset_loader import AssetLoader
 from core.config import Settings  # класс, а не глобальный экземпляр
-from core.game import Game
 from core.logger import GameLogger
+from core.game_modes.mario_mode import MarioMode
 from models.factory import WorldFactory
 from views.renderer import Renderer
 from views.sprite_cache import SpriteCache
@@ -119,12 +120,35 @@ def main():
     registry = GameRegistry()
 
     def _make_classic() -> Game:
-        # Каждый запуск создаёт свежий Game с теми же services (DIP).
-        # (Можно передавать копию services; сами сервисы переиспользуемы.)
         return Game(config=settings, logger=logger, root_dir=root_dir, services=services)
 
     registry.register("classic", _make_classic, name="Classic Platformer")
 
+    # --- Mario Clone (Фаза C, C1: скелет второго платформера) ---
+    def _make_mario() -> Game:
+        from core.game_over_handler import GameOverHandler  # локальный импорт, чтобы не путать
+        from core.gameplay import CollisionDirector
+        from models.collision_system import CollisionSystem
+
+        # Подключаем MarioMode поверх тех же базовых сервисов.
+        # Важно: реестр и диспетчер переиспользуют одни и те же services;
+        # для Mario создаём СВЕЖИЙ Game с собственным game_modes и логикой.
+        mario_services = dict(services)
+
+        # РЕШЕНИЕ: пока текущий ClassicMode-дефолт в Game не подходит для
+        # подмены через services["game_modes"] напрямую с чужим директором,
+        # создадим отдельный Game для Mario без services["game_modes"],
+        # а подмену режима сделаем через передачу game_modes ПОСЛЕ init
+        # невозможно (read-only поток). Поэтому строим так:
+
+        game = Game(config=settings, logger=logger, root_dir=root_dir, services=mario_services)
+        # Заменяем классический режим на MarioMode (переиспользуем построенный
+        # CollisionDirector как внутренний).
+        from core.game_modes.mario_mode import MarioMode
+        game.game_mode = MarioMode(game.collision_director)
+        return game
+
+    registry.register("mario", _make_mario, name="Mario Clone")
     # 4.2) Диспетчер + меню: переключение платформеров (Фаза A).
     from core.game_dispatcher import GameDispatcher
 

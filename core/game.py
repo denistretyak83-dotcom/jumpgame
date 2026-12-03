@@ -193,7 +193,7 @@ class Game:
 
     @property
     def won_state(self) -> bool:
-        """Актуальный флаг победы -- читаем из активного game_mode."""
+        """Актуальный флаг победы -- читаем из активного game_modes."""
         return getattr(self.game_mode, "won", False)
 
     @won_state.setter
@@ -421,7 +421,7 @@ class Game:
 
     @property
     def won_state(self) -> bool:
-        """Актуальный флаг победы — читаем из активного game_mode."""
+        """Актуальный флаг победы — читаем из активного game_modes."""
         from core.game_mode import ClassicMode
         if isinstance(self.game_mode, ClassicMode):
             return self.game_mode.won

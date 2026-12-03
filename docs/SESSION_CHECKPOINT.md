@@ -1,65 +1,150 @@
-# SESSION_CHECKPOINT — JumpGame
+# SESSION_CHECKPOINT — JumpGame (передача сессии)
 
-## Передача сессии (START HERE — читать первым)
+> **Читать первым перед началом новой сессии.**
+> Статус: проект восстановлен после потери документов при сбое; документы и
+> рефакторинг пересобраны. Фаза C (Mario) НАЧАТА — C1 закрыт, идёт C2.
 
-Работаем с пиксельным 2D-платформером JumpGame (Python + pygame, MVC).
-Ведётся поэтапный рефакторинг архитектуры на соответствие ООП/MVC/SOLID/расширяемости.
-Каждый шаг закрывается: правки «на копирование» (архив/агент-python под большой zip не запускается), юнит-тесты, зелёный прогон pytest.
+---
 
-### Важное ограничение агента
-- python-агент НЕ запускается, если в контексте висит большой jumpgame.zip
+## 0. СРОЧНО: как проверить, что всё на месте (5 сек)
+
+```bash
+python -m pytest tests/ -q      # ожидаем: 371 passed
+git status                       # рабочий код чист (или известные правки)
+git log --oneline -5             # последние коммиты C1 на месте
+```
+
+Если `pytest` даёт НЕ 371 — стоп, сначала чиним (см. §5 «Известные проблемы»).
+
+---
+
+## 1. Проект и его цель
+
+- **JumpGame** — пиксельный 2D-платформер (Python + pygame), архитектура MVC + SOLID/OCP/DIP.
+- **Цель рефакторинга** — поэтапно привести к эталонной ООП/MVC/SOLID/расширяемости
+  (`docs/AUDIT.md`, `docs/SOLID_REVIEW.md`).
+- **Новая бизнес-цель** — приложение поддерживает **несколько платформеров**, переключаемых
+  в меню. Первый целевой — **клон Mario Bros** (часть ассетов нарисована).
+  План: `docs/ROADMAP_MULTI_GAME.md`.
+
+---
+
+## 2. Состояние на конец последней сессии (ЗЕЛЁНОЕ)
+
+- **Тесты:** `371 passed` (pytest tests/ -q) — рефакторинг D1, Фаза A, C1 завершены.
+- **Аудит:** `docs/AUDIT.md` — оценка архитектуры **~8,5 / 10**.
+- **Документы в `docs/`:**
+  - `AUDIT.md` — сводный аудит + скоринг.
+  - `FILE_TREE.md` — полная иерархическая структура всех файлов с описанием.
+  - `SOLID_REVIEW.md` — разбор ООП/SOLID/MVC пофайлово.
+  - `DEVIATIONS.md` — отклонения + план доработки (D1–D7).
+  - `ROADMAP_MULTI_GAME.md` — план «несколько платформеров» + клон Mario (фазы A–D).
+  - `SESSION_CHECKPOINT.md` — этот файл (передача состояния).
+
+---
+
+## 3. Что реализовано по «многоигровой» цели
+
+### D1 — абстракция игрового режима (СДЕЛАНО)
+- **`core/game_mode.py`** — `GameMode` (Protocol) + `ClassicMode`.
+- `Game` принимает `services["game_mode"]`; дефолт — `ClassicMode` (обратная совместимость).
+- `Game._update` делегирует: `game_mode.process_collisions(player, coins, coin_collected, entities, flag_rect)`.
+- Флаг победы — через единый `won_state` (getter/setter) → прокси во внутренний `CollisionDirector`.
+
+### Фаза A — меню и диспетчер игр (СДЕЛАНО, Вариант 2)
+- **`core/game_registry.py`** — `GameRegistry`: каталог игр `uid → фабрика`, мета-инфо для меню.
+- **`core/game_dispatcher.py`** — `GameDispatcher`: роутер «меню ↔ запуск игры».
+- **`views/menu.py`** — экран **SELECT GAME**, навигация ↑/↓/Enter/ESC.
+- **`core/game.py`** — `run()` возвращает `"menu"/"quit"`; ESC ведёт в меню (`self.back_to_menu`); `pygame.quit()` убран из `run`.
+- **`core/event_bus.py`** — событие `GameEvents.RETURN_TO_MENU`.
+- **`main.py`** — собирает `GameRegistry` + `GameDispatcher`; фонты в services.
+
+### Фаза C — клон Mario (НАЧАТА)
+
+#### C1 — скелет `MarioMode` + вторая игра в меню (СДЕЛАНО)
+- **`core/game_modes/`** — пакет игровых режимов.
+- **`core/game_modes/mario_mode.py`** — `MarioMode(GameMode)`: uid="mario", name="Mario Clone".
+  Пока правила = классика (делегирует CollisionDirector). Скелет.
+- **`main.py`** — зарегистрирована вторая игра:
+  ```python
+  registry.register("mario", _make_mario, name="Mario Clone")
+  ```
+  `_make_mario` строит `Game` с подменённым `game_mode` на `MarioMode(game.collision_director)`.
+- **`tests/test_game_modes/test_mario_mode.py`** — 4 теста.
+- Меню показывает **2 игры**: Classic Platformer и Mario Clone (Mario пока играет как классика).
+- **Балл тестов:** 371 (было 367 → +4).
+
+**⚠️ ВАЖНОЕ правило путаницы импортов (см. §5):**
+`GameMode` и `ClassicMode` — из **`core.game_mode`** (един. число).
+`MarioMode` — из **`core.game_modes.mario_mode`**.
+Никогда не импортируй `GameMode/ClassicMode` из `core.game_modes`.
+
+---
+
+## 4. СЛЕДУЮЩИЙ ШАГ — Фаза C, шаг C2: физика/ввод Mario
+
+> Каждый подшаг: правки «на копирование» → `pytest tests/ -q` (база 371) → коммит.
+
+### C2 — Физика/ввод Mario (СЛЕДУЮЩИЙ)
+- [ ] Вынести физику игрока из `models/player.py` в компонент `PlayerPhysics` (см. `DEVIATIONS.md` **D6**).
+- [ ] Переменный прыжок (удержание кнопки = выше), skid/трение, управление в воздухе.
+- [ ] Ввод — через уже абстрактный `PlayerIntent`.
+- [ ] Может, новая JSON-секция физики Mario (другая гравитация/параметры).
+- [ ] Тесты физики Mario.
+
+**Нужно для C2:** актуальные `models/player.py` и `models/physics.py`.
+
+### C3 — Объекты мира Mario (после C2)
+- [ ] Расширить JSON-схему/`WorldFactory`: трубы (непроходимые препятствия), `?`-блоки (удар снизу), монеты-ряды.
+
+### C4 — Механики Mario (после C3)
+- [ ] Прыжок на врага сверху (враг гибнет, игрок подпрыгивает).
+- [ ] Удар снизу в блок (вылет монеты/подбрасывание) — через `MarioMode`/collision-логику.
+
+### C5 — Вью/ассеты Mario (после C4)
+- [ ] Подключить нарисованные ассеты через `ViewFactory.register`/`SpriteCache.register_source`.
+- [ ] Вью Марио и врагов-Goomba/Koopa.
+
+**Правило:** C1 и C2 НЕ объединять в один коммит — сначала зелёный C2, потом дальше.
+
+---
+
+## 5. Известные проблемы / правила работы
+
+### ⚠️ Путаница импортов `game_mode` vs `game_modes` (ЧАСТАЯ ошибка)
+- `GameMode`, `ClassicMode` → **`core.game_mode`** (единственное число, файл).
+- `MarioMode` → **`core.game_modes.mario_mode`** (множественное, пакет).
+- Неверный импорт вызывает `ImportError` — сразу проверяй эту пару.
+
+### Ограничение агента
+- **python-агент НЕ запускается**, если в контексте висит большой `jumpgame.zip`
   (превышение лимита ~262k токенов). Поэтому:
-  * задачи выполняются по кодам из предыдущих сообщений;
-  * правки применяет пользователь вручную и прогоняет pytest;
-  * коды изменённых файлов всегда выдаются для копирования, архивы НЕ грузятся.
+  * правки применяет пользователь вручную по кодам из сообщений;
+  * архивы НЕ загружаются; коды файлов выдаются для копирования.
+
+### Правило применения правок
+1. Агент выдаёт полный код файла/фрагмент → копируем в проект.
+2. Прогон `python -m pytest tests/ -q` (база — 371 зелёных).
+3. При падении — прислать трейсбэк, агент поправит.
+4. Каждый завершённый шаг: коммит + обновление этого checkpoint / AUDIT.md.
+
+### Замечания по коду (на будущее, не блокируют)
+- `Game._update` — плотный; кандидат на декомпозицию (см. `DEVIATIONS.md` D2).
+- Дубль `level_width` в `_update` (D3) и дубль `_load_level`/`_apply_world` (D4).
+- Единый источник `current_level_name` (D5).
+- Физика игрока «зашита» в `Player` (D6) — решается в C2.
 
 ---
 
-## Состояние проекта на момент конца последней сессии
+## 6. Полезные команды
 
-- Базовый механизм игры готов: ядро, MVC, OCP-реестры поведений
-  (walker/chaser/flyer/jumper), JSON-схема уровней (I1) + мигратор, каталог уровней
-  по next_level (J2), переходы и рестарт, коллизии, EventBus, FSM игрока.
-- **Фаза 7 (SRP-декомпозиция Game + DIP) — ЗАВЕРШЕНА, 5 шагов:**
-  1. PlayerFlow (core/player_flow.py) — смерть/респавн/жизни вынесены из Game.
-  2. LevelTransition (core/level_transition.py) — каталог уровней и переходы.
-  3. GameOverHandler (core/game_over_handler.py) — фейд game-over и рестарт по R.
-     В Game остались прокси-свойства game_over/fade_level/fade_direction.
-  4. DIP: Game.__init__ принимает services (dict); main.py — Composition Root
-     (окно/рендер/звук/ресурсы/фабрика мира собираются там и инжектятся).
-  5. Renderer.draw: fat-interface (~12 аргументов) -> RenderState DTO
-     (views/render_state.py); Game._draw собирает RenderState и передаёт его.
-- Проведён новый аудит архитектуры — **docs/AUDIT.md (v2, оценка ~8,5/10)**.
-  Старая редакция оценивала проект ~6,5/10 ДО Фазы 7.
-- **Все тесты зелёные:** `pytest tests/ -q` -> **297 passed**.
-- Присутствует CI: `.github/workflows/ci.yml` + `release.yml`.
+```bash
+python -m pytest tests/ -q        # 371 passed (целевой статус на текущий момент)
+python main.py                    # запуск: SELECT GAME -> Classic / Mario Clone
+git add -A && git commit -m "..." # после каждого зелёного шага
+git push                          # коммиты были впереди origin/main
+```
 
 ---
 
-## Ключевые файлы (актуальные)
-
-- `main.py` — Composition Root: Settings -> GameLogger -> build_services(...) -> Game(services=...).
-- `core/game.py` — оркестратор; DI через services; прокси на game_over_handler;
-  _draw собирает RenderState; 297-тестова сеть не должна ломаться.
-- `core/player_flow.py`, `core/level_transition.py`, `core/game_over_handler.py` — SRP-сервисы.
-- `core/gameplay.py` — CollisionDirector: игровые правила коллизий (счёт/события/смерть/флаг).
-- `views/renderer.py` — Renderer; draw(state: RenderState); view_registry (OCP).
-- `views/render_state.py` — RenderState (DTO кадра).
-- `views/sprite_cache.py`, `views/hud.py`, `views/background.py`, `views/tiles.py`.
-- `core/event_bus.py`, `core/state_manager.py`, `core/config.py`, `core/game_services.py`.
-- `models/`: player, enemy, factory, collision_system, base_character, player_state,
-  enemy_behavior, physics, behaviors, entity, model_state.
-- `levels/level_manager.py`, `levels/level_1.json`.
-- `tests/`: test_game_flow, test_player_flow, test_level_transition,
-  test_game_over_handler, test_game_dip, test_renderer (+ их вспомогательные).
-
-
-## Как применять правки (памятка)
-
-1. Агент выдаёт полный код файла или фрагмент для замены (копируем в проект).
-2. Пользователь применяет правки вручную.
-3. Прогон: `python -m pytest tests/ -q` (база — 297 зелёных).
-4. При пропуске/падении — прислать трейсбэк, агент поправит.
-5. Каждый завершённый шаг фиксируется: коммит + обновление SESSION_CHECKPOINT.md/AUDIT.md.
-
- 
+*Обновлять SESSION_CHECKPOINT.md после каждого завершённого шага (C1–C5).*

@@ -23,7 +23,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 class GameModeStub:
-    """Заглушка game_mode для Game-тестов (без реального ClassicMode)."""
+    """Заглушка game_modes для Game-тестов (без реального ClassicMode)."""
     def __init__(self, won=False):
         self.won = won
     def process_collisions(self, player, coins, coin_collected, entities, flag_rect):
